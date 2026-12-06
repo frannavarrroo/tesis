@@ -1,0 +1,56 @@
+# LaTeX / latexmk
+*.aux
+*.auxlock
+*.bbl
+*.bcf
+*.blg
+*.brf
+*.dvi
+*.fdb_latexmk
+*.fls
+*.idx
+*.ilg
+*.ind
+*.loa
+*.lof
+*.log
+*.lot
+*.nav
+*.out
+*.run.xml
+*.snm
+*.synctex.gz
+*.synctex(busy)
+*.thm
+*.toc
+*.vrb
+*.w18
+*.xdv
+*.xdy
+
+# Glosarios y xindy
+*.acn
+*.acr
+*.alg
+*.glg
+*.glo
+*.gls
+*.glsdefs
+/main.ist
+
+# minted y graphviz
+/_minted-main/
+/*.dot
+*.pyg
+*.pygstyle
+*.pygtex
+
+# PDF compilado
+/main.pdf
+
+# Editores y sistema operativo
+.DS_Store
+Thumbs.db
+*.swo
+*.swp
+*~
