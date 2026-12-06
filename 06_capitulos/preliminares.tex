@@ -1,0 +1,46 @@
+\chapter{Preliminares}
+\label{chapter:preliminares}
+En esta sección introduciremos el tema central de este 
+trabajo: las aplicaciones agénticas. Haremos un recorrido por
+ la evolución de las aplicaciones basadas en grandes modelos de 
+ lenguaje y como ellas han incrementado progresivamente sus
+  capaciades autónomas a través de bucles, herramientas y otros
+   elementos. Además, discutiremos sobre el rápido
+    avance que estas herramientas han experimentado en el sector
+     de la ciberseguridad. Por último, hablaremos sobre los agentes
+     como riesgo de ciberseguridad e introduciremos los conceptos
+     que hacen a este tipo de aplicaciones más seguras.
+
+\section{Aplicaciones basadas en grandes modelos de lenguaje: de predictores de tokens a agentes autónomos}
+\sectionmark{Aplicaciones basadas en LLM}
+
+Las aplicaciones basadas en LLMs (Large Laguaje Models, Grandes
+Modelos de Lenguaje) han tenido un gran impacto en los últimos
+años. Esta revolución inició en el año 2017 con la publicación de Attention
+is All You need~\citep{vaswani2017attention}, un paper en donde se introdujo 
+la arquitectura transformer. Los primeros chatbots basados en esta
+arquitectura aparecieron al público a finales de 2022, con ChatGPT 
+a la cabeza; se estima que para enero de 2023 ChatGPT alcanzó una audiencia de 100 millones de usuarios activos
+mensuales~\citep{hu2023chatgpt}. Hoy en día las aplicaciones basadas en LLMs ya no se
+limitan a simples respuestas de chat, si no que además son capaces
+de usar utilidades y herramientas externas e incluso coordinarse
+entre sí para realizar tareas completas.
+
+\subsection*{LLMs}
+
+Un token es una unidad de representación que, en el caso del
+texto, puede corresponder a una palabra, a una parte de ella
+o a un signo de puntuación. Un LLM es un 
+modelo de aprendizaje automático que recibe una secuencia de
+tokens y calcula una distribución de probabilidad para el 
+siguiente token a partir del contexto y de lo aprendido durante
+su entrenamiento. Al seleccionar un token y repetir el proceso,
+puede generar una secuencia que forme una respuesta.
+
+Los chatbots basados en LLM utilizan esta capacidad para 
+mantener conversaciones con los usuarios. Sin embargo, un modelo
+de lenguaje por sí solo no puede realizar acciones sobre otros
+sistemas, y la información de la que dispone está limitada por
+sus datos de entrenamiento.
+
+\subsection*{Llamadas a funciones y entornos de ejecución}

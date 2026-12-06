@@ -16,7 +16,7 @@
 \usepackage{zref-xr}
 \usepackage{amssymb}
 \usepackage{hyperref}
-\usepackage[authoryear,round,longnamesfirst]{natbib}
+\usepackage[numbers,square,sort&compress]{natbib}
 \usepackage{multicol}
 \usepackage{spverbatim}
 \usepackage[pdf]{graphviz}
@@ -33,7 +33,6 @@
 \usepackage{listings}
 \usepackage{datetime}
 \usepackage{enumitem}
-\usepackage{natbib}
 
 \newcommand{\capitalmonthname}[1]{%
   \ifcase#1\or
@@ -191,7 +190,7 @@ Universidad o Institución.
 % CONTENT =====================================================================
 
 \input{./03_intro/intro.tex} \cleardoublepage
-\input{./04_antecedentes/antecedentes.tex} \cleardoublepage
+\input{./06_capitulos/preliminares.tex} \cleardoublepage
 \input{./06_capitulos/diseno_harness.tex} \cleardoublepage
 \input{./06_capitulos/diseno_experimentos.tex} \cleardoublepage
 \input{./06_capitulos/analisis_experimentos.tex} \cleardoublepage
@@ -212,7 +211,7 @@ Universidad o Institución.
 \clearpage
 \cleardoublepage
 \addcontentsline{toc}{chapter}{Bibliografía}
-\bibliographystyle{apalike}
+\bibliographystyle{unsrtnat}
 \bibliography{tesis}
 
 
