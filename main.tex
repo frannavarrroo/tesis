@@ -1,6 +1,8 @@
 %\documentclass[spanish,a4paper,11pt,oneside,links]{report}
 \documentclass[spanish,a4paper,oneside,10pt,openright]{book}
 \usepackage{graphicx}
+\usepackage{tikz}
+\usetikzlibrary{babel}
 \usepackage{amsmath,amsfonts,amssymb}
 \usepackage[utf8]{inputenc}
 \usepackage[spanish, es-tabla]{babel}
@@ -8,6 +10,9 @@
 \usepackage{algpseudocode}
 \usepackage{url}
 \usepackage{fancyhdr}
+\makeatletter
+\setlength{\@fptop}{0pt}
+\makeatother
 \usepackage{epstopdf}
 \usepackage{minted}
 \usepackage{csquotes}

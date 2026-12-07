@@ -1,36 +1,35 @@
 \chapter{Preliminares}
 \label{chapter:preliminares}
-En esta sección introduciremos el tema central de este 
-trabajo: las aplicaciones agénticas. Haremos un recorrido por
- la evolución de las aplicaciones basadas en grandes modelos de 
- lenguaje y como ellas han incrementado progresivamente sus
-  capaciades autónomas a través de bucles, herramientas y otros
-   elementos. Además, discutiremos sobre el rápido
-    avance que estas herramientas han experimentado en el sector
-     de la ciberseguridad. Por último, hablaremos sobre los agentes
-     como riesgo de ciberseguridad e introduciremos los conceptos
-     que hacen a este tipo de aplicaciones más seguras.
+En esta sección introduciremos el contexto y los conceptos
+básicos de este trabajo. Veremos cómo los grandes modelos de lenguaje
+adquieren autonomía a través de herramientas, entornos de ejecución
+y otros elementos. 
+Además, discutiremos sobre el rápido
+avance que los agentes han experimentado en el sector
+de la ciberseguridad. Por último, hablaremos sobre los agentes
+como riesgo de ciberseguridad e introduciremos los conceptos
+que los hacen más seguros.
 
 \section{Aplicaciones basadas en grandes modelos de lenguaje: de predictores de tokens a agentes autónomos}
 \sectionmark{Aplicaciones basadas en LLM}
 
-Las aplicaciones basadas en LLMs (Large Laguaje Models, Grandes
-Modelos de Lenguaje) han tenido un gran impacto en los últimos
-años. Esta revolución inició en el año 2017 con la publicación de Attention
-is All You need~\citep{vaswani2017attention}, un paper en donde se introdujo 
-la arquitectura transformer. Los primeros chatbots basados en esta
+Las aplicaciones basadas en LLM (\textit{Large Language Models}, grandes
+modelos de lenguaje) han tenido un gran impacto en los últimos
+años. Esta revolución se inició en 2017 con la publicación de \textit{Attention
+Is All You Need}~\citep{vaswani2017attention}, un artículo en el que se introdujo
+la arquitectura Transformer. Los primeros chatbots basados en esta
 arquitectura aparecieron al público a finales de 2022, con ChatGPT 
 a la cabeza; se estima que para enero de 2023 ChatGPT alcanzó una audiencia de 100 millones de usuarios activos
-mensuales~\citep{hu2023chatgpt}. Hoy en día las aplicaciones basadas en LLMs ya no se
-limitan a simples respuestas de chat, si no que además son capaces
-de usar utilidades y herramientas externas e incluso coordinarse
+mensuales~\citep{hu2023chatgpt}. Hoy en día, las aplicaciones basadas en LLM ya no se
+limitan a simples respuestas de chat, sino que además son capaces
+de usar utilidades y herramientas externas e incluso de coordinarse
 entre sí para realizar tareas completas.
 
 \subsection*{LLMs}
 
 Un token es una unidad de representación que, en el caso del
 texto, puede corresponder a una palabra, a una parte de ella
-o a un signo de puntuación. Un LLM es un 
+o a un signo de puntuación. Un \textbf{LLM} es un 
 modelo de aprendizaje automático que recibe una secuencia de
 tokens y calcula una distribución de probabilidad para el 
 siguiente token a partir del contexto y de lo aprendido durante
@@ -43,4 +42,111 @@ de lenguaje por sí solo no puede realizar acciones sobre otros
 sistemas, y la información de la que dispone está limitada por
 sus datos de entrenamiento.
 
-\subsection*{Llamadas a funciones y entornos de ejecución}
+\subsection*{Llamadas estructuradas a funciones, herramientas y entornos de ejecución}
+
+Para lograr que un LLM pueda interactuar con su entorno, se 
+incorporan las llamadas estructuradas a funciones. Una \textbf{llamada
+estructurada a una función} es un objeto en un formato (como JSON)
+que contiene argumentos tipados para una función, a la cual
+se le suele llamar \textbf{herramienta}. Los LLM pueden ser configurados
+para usar herramientas.
+Consideremos como ejemplo la función \texttt{sumar} en Python, que toma dos números
+enteros y devuelve su suma:
+
+\begin{minted}{python}
+def sumar(a: int, b: int) -> int:
+    return a + b
+\end{minted}
+
+Una llamada estructurada a esa función podría representarse con el siguiente
+objeto JSON:
+
+\begin{minted}{json}
+{
+  "name": "sumar",
+  "arguments": {
+    "a": 2,
+    "b": 3
+  }
+}
+\end{minted}
+
+Un LLM configurado para usar \texttt{sumar} como herramienta podrá devolver
+llamadas estructuradas a esa función, como se muestra en la Figura~\ref{fig:llamada-estructurada}.
+
+
+\begin{figure}[htbp]
+  \centering
+  \shorthandoff{"}
+  \begin{tikzpicture}[>=stealth, every node/.style={font=\small}]
+    \node[draw, rounded corners, align=center, text width=3.8cm, minimum height=1.5cm] (entrada)
+      {\textbf{Entrada}\\[3pt] ¿Cuál es la suma de 3 y 2?};
+    \node[draw, rounded corners, minimum width=1.5cm, minimum height=1cm, right of=entrada, xshift=3.2cm] (llm) {\textbf{LLM}};
+    \node[draw, rounded corners, align=left, text width=3.8cm, right of=llm, xshift=3.2cm] (salida)
+      {\makebox[\linewidth][c]{\textbf{Salida}}\\[3pt]
+       \texttt{\{"name": "sumar",}\\
+       \texttt{\ "arguments": \{"a": 3,}\\
+       \texttt{\ \ "b": 2\}\}}};
+    \draw[->, thick] (entrada) -- (llm);
+    \draw[->, thick] (llm) -- (salida);
+  \end{tikzpicture}
+  \caption{Ejemplo de generación de una llamada estructurada a una función.}
+  \label{fig:llamada-estructurada}
+\end{figure}
+
+Los grandes modelos de lenguaje pueden producir llamadas a funciones,
+pero no pueden ejecutarlas. Aquí es donde entran los \textbf{entornos de
+ejecución}: son el software que verifica que las llamadas 
+estructuradas estén bien tipadas, para luego invocar las
+correspondientes herramientas con los argumentos proporcionados 
+y devolver el resultado al LLM. Diremos que un \textbf{agente} es un LLM
+configurado con herramientas en un entorno de ejecución.
+
+Continuando con el ejemplo anterior, el entorno de ejecución
+valida la llamada del modelo y verifica que los argumentos
+\texttt{a} y \texttt{b} sean de tipo entero. Luego, invoca la función \texttt{sumar},
+pasándole los argumentos de la llamada. Finalmente, el entorno
+de ejecución toma el resultado de \texttt{sumar} y se lo pasa al modelo.
+El LLM utiliza todo el contexto y el resultado de la
+herramienta para dar la respuesta final. Este flujo
+está representado en la Figura~\ref{fig:flujo-agente-sumar}.
+
+\begin{figure}[htbp]
+  \centering
+  \shorthandoff{"}
+  \begin{tikzpicture}[>=stealth, every node/.style={font=\small},
+    paso/.style={draw, rounded corners, align=center, text width=3.3cm, minimum height=1.3cm}]
+    \node[paso] (entrada) at (0,0)
+      {\textbf{Entrada}\\[3pt] ¿Cuál es la suma de 3 y 2?};
+    \node[paso] (modelo1) at (4.6,0)
+      {\textbf{LLM}\\[3pt] Genera la llamada};
+    \node[paso] (entorno1) at (9.2,0)
+      {\textbf{Entorno de ejecución}\\[3pt] Valida la llamada};
+    \node[paso] (herramienta) at (9.2,-2.5)
+      {\textbf{Herramienta}\\[3pt] \texttt{sumar(3, 2)} devuelve \texttt{5}};
+    \node[paso] (entorno2) at (4.6,-2.5)
+      {\textbf{Entorno de ejecución}\\[3pt] Devuelve el resultado al LLM};
+    \node[paso] (modelo2) at (0,-2.5)
+      {\textbf{LLM}\\[3pt] Genera la respuesta};
+    \node[paso, text width=5.2cm] (respuesta) at (0,-4.8)
+      {\textbf{Salida final}\\[3pt] La suma de 3 y 2 es 5};
+    \draw[->, thick] (entrada) -- (modelo1);
+    \draw[->, thick] (modelo1) -- node[above, font=\scriptsize] {llamada} (entorno1);
+    \draw[->, thick] (entorno1) -- (herramienta);
+    \draw[->, thick] (herramienta) -- node[below=9mm, font=\scriptsize] {resultado: 5} (entorno2);
+    \draw[->, thick] (entorno2) -- (modelo2);
+    \draw[->, thick] (modelo2) -- (respuesta);
+  \end{tikzpicture}
+  \caption{Flujo de un agente que utiliza la herramienta \texttt{sumar}.}
+  \label{fig:flujo-agente-sumar}
+\end{figure}
+
+Gracias a las herramientas y los entornos de ejecución,
+los agentes son capaces de obtener información actualizada,
+realizar acciones e interactuar
+con otros agentes, extendiendo así las capacidades de los LLM
+a una amplia variedad de tareas como el desarrollo de software,
+la investigación y la navegación por internet, por nombrar solo
+algunas.
+
+\section{Los agentes como herramienta de ciberseguridad}
