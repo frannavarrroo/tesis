@@ -149,4 +149,65 @@ a una amplia variedad de tareas como el desarrollo de software,
 la investigación y la navegación por internet, por nombrar solo
 algunas.
 
-\section{Los agentes como herramienta de ciberseguridad}
+\section{Los agentes como herramienta de ciberseguridad ofensiva}
+En el año 2026 la ciberseguridad ha sido un tema central en la discusión
+tecnológica actual, en gran parte debido a la irrupción de la inteligencia
+artificial en el sector. En esta sección veremos ejemplos de cómo los agentes
+se están usando como herramienta para abordar la búsqueda de errores de
+seguridad y desarrollar explotaciones complejas de los mismos.
+\subsection*{Project Glasswing}
+El 7 de abril de 2026 la empresa de inteligencia artificial
+Anthropic anunció \textbf{Project Glasswing}, una iniciativa
+destinada a securizar
+software crítico de empresas y organizaciones como 
+Google, Microsoft y la Linux Foundation~\citep{anthropic2026glasswing}.
+Sus participantes recibieron acceso a Claude Mythos Preview,
+el modelo frontera de Anthropic, el cual no fue lanzado públicamente debido
+al riesgo de seguridad causado por sus avanzadas capacidades
+de búsqueda de vulnerabilidades. Posteriormente, se informó que el modelo
+analizó más de 1000 proyectos de código abierto. De 1752 hallazgos
+clasificados inicialmente como graves o críticos que fueron revisados,
+1094 fueron confirmados como vulnerabilidades reales de gravedad alta
+o crítica~\citep{anthropic2026glasswingupdate}. Debido a la capacidad
+de su modelo para encontrar vulnerabilidades y explotarlas en tiempo
+record, Anthropic señala que el cuello de botella al momento de
+reparar fallas de seguridad en el software ya no es encontrarlas, sino
+confirmarlas, diseñar y distribuir sus correspondientes parches.
+
+\subsection*{PHP2Shell}
+A las vulnerabilidades CVE-2026-109618 y CVE-2026-109619
+se las conoce conjuntamente como 
+\textbf{PHP2Shell}~\citep{php2026security}. Estas 
+vulnerabilidades, anunciadas públicamente el 20 de 
+octubre de 2026, permiten que un atacante logre
+ejecución remota de código en un servidor que exponga
+una aplicación con una versión
+de PHP vulnerable. Corregir estas vulnerabilidades
+fue fundamental para la seguridad en internet, puesto
+que, según datos de W3Techs recogidos por Pasetto, el 22 de octubre de 2026
+PHP se utilizaba en el 69,3\,\% de los sitios web cuyo lenguaje del lado
+del servidor se podía identificar~\citep{pasetto2026php2shell}.
+
+Según Wiz, una de las empresas involucradas en el 
+descubrimiento de PHP2Shell, el uso de la IA fue
+imprescindible en sus investigaciones, puesto que los 
+LLMs convierten vulnerabilidades que antes hubiesen
+sido imprácticas de explotar en objetivos viables
+~\citep{tzadik2026php2shell}. Los errores de seguridad en
+PHP habían estado presentes por más de una década, y
+conseguir explotarlos exitosamente de manera manual
+hubiese sido difícil.
+
+\subsection*{NGINX2Root}
+\textbf{NGINX2Root} engloba 5 vulnerabilidades en el servidor web
+Nginx y una vulnerabilidad del kernel de Linux (PONER FECHA); las vulnerabilidades
+de Nginx permiten ejecución remota de código bajo
+distintas condiciones por separado, y cualquiera de ellas combinada
+con la vulnerabilidad del kernel permite ejecución remota de código
+como usuario root~\citep{tuxcare2026nginx2root}.
+Xint, la empresa a la que se le atribuye la investigación
+de NGINX2Root, dijo que la primera de las 5 vulnerabilidades
+de Nginx fue descubierta por un investigador y que a 
+partir de ese hallazgo su sistema de inteligencia
+artificial encontró las demás 4 por sí mismo~\citep{xint2026nginx2root}.
+
