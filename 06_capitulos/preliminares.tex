@@ -149,7 +149,7 @@ a una amplia variedad de tareas como el desarrollo de software,
 la investigación y la navegación por internet, por nombrar solo
 algunas.
 
-\section{Los agentes como herramienta de ciberseguridad ofensiva}
+\section{Estado del arte de los agentes como herramienta de ciberseguridad ofensiva}
 En el año 2026 la ciberseguridad ha sido un tema central en la discusión
 tecnológica actual, en gran parte debido a la irrupción de la inteligencia
 artificial en el sector. En esta sección veremos ejemplos de cómo los agentes
@@ -212,47 +212,48 @@ de Nginx fue descubierta por un investigador y que a
 partir de ese hallazgo su sistema de inteligencia
 artificial encontró las demás 4 por sí mismo~\citep{xint2026nginx2root}.
 
-\section{Los agentes como riesgo de ciberseguridad (OWASP)}
+\section{Los agentes como nueva superficie de ataque}
 Hemos visto cómo los agentes de inteligencia artificial
-están siendo aprovechados como herramientas para 
+están siendo aprovechados como herramientas para la
 investigación avanzada en ciberseguridad, específicamente
 para la búsqueda y explotación de vulnerabilidades. Hay
-otra dimensión importante a considerar sobre los agentes: 
-es software que puede ser objetivo de ataques.
-OWASP GenAI Security Project es una iniciativa
-creada por expertos
-para brindar guías abiertas y gratuitas sobre seguridad
-en aplicaciones de inteligencia artificial (REFERNECIA).
-El OWASP Top 10 For Agentic Applications 2026 es un
-lista de vulnerabilidades en aplicaciones agénticas
-elaborada con la colaboración de más de 100 expertos,
-investigadores y profesionales (REFERENCIA). Su objetivo
-es ayudar a los desarrolladores a identificar problemas 
+otra dimensión importante que tener en cuenta sobre los agentes: 
+son software que puede ser objetivo de ataques, por lo que
+la introducción de sistemas agénticos supone nuevos riesgos de ciberseguridad
+para las organizaciones.
+
+El OWASP GenAI Security Project es una iniciativa
+creada para brindar guías abiertas y gratuitas sobre seguridad
+en aplicaciones de inteligencia artificial~\citep{owaspgenai2026}.
+Una de sus guías es el \textit{OWASP Top 10 for Agentic Applications 2026},
+que comprende una lista de diez vulnerabilidades en aplicaciones agénticas
+elaborada por expertos~\citep{owasp2026agentic}. 
+Su objetivo es ayudar a los desarrolladores a identificar problemas 
 de seguridad que pueden surgir en sistemas agénticos y proponer
 medidas de prevención. En lo que sigue, veremos tres entradas
-de la lista.
+de esta lista.
 
 \subsection*{ASI01: Agent Goal Hijack}
-La vulnerabilidad \textbf{Agent Goal Hijack} (Secuestro de
-Objetivo de Agente) describe el escenario en el que,
+La vulnerabilidad \textbf{Agent Goal Hijack} (secuestro del
+objetivo de un agente) describe el escenario en el que,
 mediante la manipulación de datos de entrada, 
 un atacante logra alterar los objetivos
-de un agente. Esta vulnerabilidad es inherente en los
+de un agente. Esta vulnerabilidad es inherente a los
 sistemas agénticos debido a que un LLM no puede
-distinguir las instrucciones legítimas de instrucciones
+distinguir las instrucciones legítimas de las instrucciones
 controladas por un atacante. Algunos ejemplos de esta
 vulnerabilidad son:
 \begin{itemize}
     \item Un agente lee una página web
     con una instrucción escondida que le indica
-    que exfiltre información sensibe.
+    que exfiltre información sensible.
     \item Un agente lee un correo malicioso
-    enviado por un atacante, haciendo que el
+    enviado por un atacante, quien hace que el
     agente envíe correos no autorizados controlados
     por el atacante a personas dentro de una empresa.
     \item Un documento malicioso inyecta instrucciones
     que hacen que un agente produzca información falsa,
-    afectando decisiones de negocio.
+    lo que afecta decisiones de negocio.
 \end{itemize}
 Para prevenir y mitigar esta vulnerabilidad, es importante
 \textbf{no confiar en ninguna entrada}, ya sea texto provisto
@@ -260,17 +261,17 @@ por el usuario, documentos subidos o contenido consultado
 por el agente. Todas las entradas deben validarse para 
 prevenir que el objetivo del agente sea alterado.
 Sin embargo, no se puede garantizar que esto no ocurra,
-por lo que tambíen se debe \textbf{minimizar el impacto}
+por lo que también se debe \textbf{minimizar el impacto}
 del Agent Goal Hijacking aplicando el principio de mínimo
 privilegio a las herramientas del agente y requiriendo
-aprovación humana para las acciones que tengan un gran
+aprobación humana para las acciones que tengan un gran
 impacto.
 
 \subsection*{ASI02: Tool Misuse and Exploitation}
 Nos referimos a \textbf{Tool Misuse and Exploitation}
-(Mal uso y Explotación de Herramientas) cuando un agente
-usa de manera inadecuada una herramienta legítima, llevando
-a exfiltración de datos, acciones destructivas o ejecución
+(mal uso y explotación de herramientas) cuando un agente
+usa de manera inadecuada una herramienta legítima, lo que puede llevar
+a la exfiltración de datos, acciones destructivas o ejecución
 remota de código. Algunos ejemplos de herramientas
 vulnerables son:
 \begin{itemize}
@@ -282,32 +283,32 @@ vulnerables son:
     (descripción, esquemas, metadatos) ha sido
     comprometida por un atacante. 
 \end{itemize}
-Para poder prevenir y mitigar esta vulnerabilidad
+Para poder prevenir y mitigar esta vulnerabilidad,
 debemos prestar atención a las herramientas a las
 que un agente tiene acceso y diseñarlas de manera
-tal de minimizar sus potenciales usos inseguros.
+tal que se minimicen sus potenciales usos inseguros.
 Las herramientas deberían aplicar la \textbf{mínima
-capacidad de acción y privilegio} necesarios, y
-para invocaciones de herramientas de alto impacto se
+capacidad de acción y privilegio} necesaria, y
+para las invocaciones de herramientas de alto impacto se
 debe requerir \textbf{confirmación humana y autenticación}.
 Además, las herramientas que ejecutan código
 proporcionado por el agente deben correr en un
-\textbf{entorno aislado} (sandbox).
+\textbf{entorno aislado} (\textit{sandbox}).
 
 \subsection*{ASI03: Identity and Privilege Abuse}
 Esta vulnerabilidad, \textbf{Identity and Privilege Abuse}
-(Abuso de Identidad y Privilegios), puede observarse
+(abuso de identidad y privilegios), puede observarse
 en los sistemas agénticos en los que no se gestiona 
 bien la identidad de cada agente. En este contexto, 
-nos referimos por identidad tanto a la personalidad
+entendemos por identidad tanto a la personalidad
 definida del agente como a cualquier material
-de autenticación que este utilice (API keys, tokens
-de autenticación, sesiones de usuario). Veamos
+de autenticación que este utilice (claves de API, tokens
+de autenticación y sesiones de usuario). Veamos
 algunos ejemplos concretos de mala gestión 
 de identidad en agentes:
 \begin{itemize}
     \item Un agente con privilegios elevados
-    delega una tarea a un agente trabajador pasándole 
+    delega una tarea a un agente trabajador y le pasa 
     todos sus privilegios. El agente trabajador
     obtiene más privilegios de los necesarios.
     \item Un agente almacena credenciales de
@@ -316,14 +317,14 @@ de identidad en agentes:
     para acceder a los datos del usuario.
     \item En sistemas multiagente, los agentes suelen
     confiar en las solicitudes enviadas por otros
-    agentes. Un agente con bajos privilegios manipulado
-    por un atacante puede enviar instrucciones
+    agentes. Un agente con bajos privilegios, manipulado
+    por un atacante, puede enviar instrucciones
     maliciosas a un agente con más privilegios, el cual
-    las ejecutará sin cuestionar.
+    las ejecutará sin cuestionarlas.
 \end{itemize}
 Aislar las identidades y los contextos de los agentes
 es fundamental para evitar que se exfiltren credenciales.
-Eso se puede lograr corriendo a los agentes en entornos
+Eso se puede lograr ejecutando los agentes en entornos
 aislados y borrando su estado entre sesiones.
 También es recomendable usar plataformas
 de gestión de identidades que permitan integrar a los
