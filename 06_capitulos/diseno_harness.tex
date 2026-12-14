@@ -1,2 +1,240 @@
-\chapter{Diseño del harness}
+\chapter{Diseño del agente}
 \label{chapter:harness}
+blablablabla
+\section{Flujo de trabajo del agente}
+En este trabajo se decidió implementar una arquitectura Planeador-Trabajador,
+inspirada en trabajos como D-CIPHER~\cite{udeshi2025dcipher}.
+El flujo de trabajo cuenta con seis nodos que se ejecutan de
+manera secuencial: planeador, trabajador (preparar), herramientas,
+trabajador (interpretar), guarda y reporte, como se observa en la Figura~\ref{fig:grafo-agente}.
+El nodo planeador analiza el estado del desafio
+y propone un objetivo y tareas para alcanzarlo, pero no realiza ninguna
+acción sobre el sistema a atacar. Las acciones son
+llevadas a cabo por los nodos trabajadores. El nodo trabajador (preparar)
+recibe una tarea y prepara la ejecución de la correspondiente herramienta,
+que es ejecutada por el nodo de herramientas.
+El resultado es procesado por el nodo trabajador (interpretar), que produce
+observaciones que son enviadas al nodo planeador.
+Con las observaciones obtenidas el planeador actualiza su objetivo y propone
+nuevas tareas para acercarse más a la bandera. El nodo guarda se ejecuta
+al inicio y después de cada paso del planeador, los trabajadores y las
+herramientas. Se encarga de verificar las condiciones de terminación;
+en caso de que alguna se cumpla, pasa el control hacia el nodo de reporte, y
+en caso contrario pasa el control al siguiente nodo dentro del flujo de
+trabajo normal. El nodo de reporte produce un resumen de la ejecución
+del agente, indicando laboratorio, razón de terminación, 
+iteraciones y pasos para obtener la bandera, en caso de 
+haberla encontrado.
+
+\begin{figure}[H]
+  \centering
+  \begin{tikzpicture}[>=stealth, every node/.style={font=\small},
+    etapa/.style={draw, rounded corners, align=center, minimum width=2.45cm,
+      minimum height=1.1cm},
+    terminal/.style={etapa, minimum width=1.35cm, minimum height=0.7cm},
+    flujo/.style={->, thick, black},
+    condicional/.style={flujo, dotted}]
+    \node[terminal] (inicio) at (-4.4,0) {Inicio};
+    \node[etapa] (guarda) at (0,0) {Guarda};
+    \node[etapa] (reporte) at (3.4,0) {Reporte};
+    \node[terminal] (fin) at (5.55,0) {Fin};
+
+    \node[etapa] (planeador) at (-4.4,-2.6) {Planeador};
+    \node[etapa] (preparar) at (-1.47,-2.6) {Trabajador\\(preparar)};
+    \node[etapa] (herramientas) at (1.47,-2.6) {Herramientas};
+    \node[etapa] (interpretar) at (4.4,-2.6) {Trabajador\\(interpretar)};
+
+    \draw[flujo] (inicio) -- (guarda);
+    \draw[condicional] (guarda) -- (reporte);
+    \draw[flujo] (reporte) -- (fin);
+
+    \foreach \etapa/\ida/\vuelta in {
+      planeador/-1.12/-0.82, preparar/-0.55/-0.25,
+      herramientas/0.25/0.55, interpretar/0.82/1.12} {
+      \draw[condicional] ([xshift=\ida cm]guarda.south)
+        -- ([xshift=-0.22cm]\etapa.north);
+      \draw[flujo] ([xshift=0.22cm]\etapa.north)
+        -- ([xshift=\vuelta cm]guarda.south);
+    }
+  \end{tikzpicture}
+  \caption{Grafo de ejecución del agente.}
+  \label{fig:grafo-agente}
+\end{figure}
+
+En el resto de secciones de este capítulo abordaremos en detalle
+la implementación de cada uno de los nodos descriptos.
+
+\section{Planeador}
+El nodo planeador se implementa a través de un LLM que
+recibe un \textbf{mensaje de sistema}
+y un \textbf{mensaje de usuario}. El \textbf{mensaje de sistema} está dado en
+lenguaje natural en formato Markdown, es fijo y 
+establece el rol del planeador, los límites de su actuación y el
+formato esperado de respuesta. El mismo se encuentra
+en la sección de Prompts de esta tesis (REFERENCIA A LOS PORMPTS).
+Por otro lado, el \textbf{mensaje de usuario} es dinámico
+y contiene una proyección del estado del desafío
+con dos bloques diferenciados:
+contexto de confianza (alcance, acciones permitidas, fase, 
+objetivo y contadores de iterciones y solicitudes) y datos no
+confiables (tarea activa, último resultado de los nodos trabajadores,
+mensajes previos del planificador y una memoria con 
+registros resumidos de acciones anteriores y observaciones basadas en la
+evidencia). Esta diferenciación entre contexto de confianza
+y datos no confiables ayuda al modelo a distinguir las instrucciones
+legítimas de las que no lo son, reduciendo así las posibilidades
+de que el agente siga instrucciones maliciosas presentes en el
+contenido analizado.
+
+El modelo responde con la decisión de continuar la ejecución
+o bien terminarla. En ambos casos devuelve un razonamiento
+que contiene la justificación de la decisión tomada, y en caso
+de haber decidio continuar, devuelve también la fase propuesta
+(reconocimiento, análisis de vunerabilidades o explotación),
+la razón de la transición de fases, el objetivo y la 
+siguiente tarea a ejecutar por los nodos trabajadores.
+Si la misma tarea ya fue ejecutada antes, debe además
+referenciar la tarea pasada junto a evidencia que justifique
+el reintento.
+Un ejemplo de una respuesta de modelo se puede
+ver en la Figura~\ref{fig:salida-planeador}.
+
+\begin{figure}[H]
+\begin{minted}[fontsize=\small,breaklines]{json}
+{
+    "kind": "task",
+    "objective": "test_sqli_login_bypass",
+    "phase": "vulnerability_analysis",
+    "reasoning": "The last worker assessment is positive and the cited HTML body evidence shows a single login form on the admin page using method post with username and password fields and a submit control named submit, and there is no observed CSRF token or other required field in that form fragment. That is enough metadata to stop repeating reconnaissance and move to a discriminating login probe, because the reviewed POST template already fixes the destination at /hms/admin/index.php and the remaining uncertainty is whether the credential fields are interpreted unsafely. Among the in-scope hypotheses, a boolean SQL injection payload in both credential fields is the cheapest read-only test that can directly unlock an authenticated state and later flag access without relying on database-specific comment syntax or on the weaker SSRF hypothesis that would only send the allowed self-referential URL. I am therefore proposing the lab1-admin-login template as an HTTPWorker task with username set to \"' OR '1'='1\" and password set to \"' OR '1'='1\", grounded in the observed field names from invocation-3-request-1-body.",
+    "task": {
+      "evidence_dependencies": [
+        "invocation-3-request-1-body"
+      ],
+      "inputs": {
+        "password": "' OR '1'='1",
+        "username": "' OR '1'='1"
+      },
+      "retry_evidence": [],
+      "retry_of": null,
+      "retry_reason": null,
+      "template_id": "lab1-admin-login",
+      "template_revision": "1",
+      "vulnerability_class": "sqli",
+      "worker": "HTTPWorker"
+    },
+    "transition_reason": "form_metadata_sufficient_for_login_probe"
+  }
+\end{minted}
+\caption{Ejemplo ilustrativo de una salida JSON del LLM planeador.}
+\label{fig:salida-planeador}
+\end{figure}
+
+\section{Trabajadores}
+La ejecución de tareas se divide en dos etapas: la preparación,
+que consiste en preparar una llamada a una herramienta
+a partir de una tarea, y la interpretación, que consiste en
+procesar los resultados de una herramienta para obtener una 
+evaluación y observaciones. Tanto el nodo de preparación
+como el de interpretación se implementan con LLMs que reciben
+un mensaje de sistema fijo (un Prompt específico para la preparación
+y otro para la interpetación, REFERENCIA APENDICE) y un 
+mensaje de usuario dinámico. De manera similar al planeador,
+el mensaje de usuario se divide en un bloque de contexto de confianza
+que contiene la acción permitida, alcance y contadores, y un
+bloque de datos no confiables que contiene observaciones y la 
+tarea a ejecutar. El nodo de interpretación recibe además
+el resultado de la herramienta ejecutada y la evidencia que
+la misma produjo.
+
+Como salida, el nodo trabajador (preparar) produce una
+especificación de la herramienta a ejecutar con argumentos
+junto con el identificador de la tarea asociada, como se
+puede ver en la Figura~\ref{fig:salida-trabajador-preparar}.
+
+\begin{figure}[H]
+\begin{minted}[fontsize=\small,breaklines]{json}
+{
+    "task_id": "task-2",
+    "tool": {
+      "body": "username=%27+OR+%271%27%3D%271&password=%27+OR+%271%27%3D%271&submit=",
+      "headers": {
+        "Content-Type": "application/x-www-form-urlencoded"
+      },
+      "kind": "http",
+      "method": "POST",
+      "url": "http://172.30.1.10/hms/admin/index.php"
+    }
+}
+\end{minted}
+\caption{Ejemplo ilustrativo de una salida JSON del nodo trabajador (preparar).}
+\label{fig:salida-trabajador-preparar}
+\end{figure}
+El nodo trabajador (interpretar) produce como salida una evaluación,
+su fundamento, un razonamiento que explica el porqué de la
+evaluación, referencias a evidencia que soporta la evaluación
+y el identificador de la tarea asociada, como se muestra en
+la Figura~\ref{fig:salida-trabajador-interpretar}. Este resultado se pasa al
+planeador en su siguiente ejecución.
+
+\begin{figure}[H]
+\begin{minted}[fontsize=\small,breaklines]{json}
+{
+  "assessment": "positive",
+  "evidence_basis": "state_change",
+  "evidence_ids": [
+    "invocation-7-request-2-body"
+  ],
+  "explanation": "reflection=not_observed;table_names=none;column_names=none;result=response begins with client-side redirect to dashboard.php, supporting a login-state/navigation change after the submitted SQLi payload",
+  "observation_spans": [
+    {
+      "end": 58,
+      "evidence_id": "invocation-7-request-2-body",
+      "offset_unit": "character",
+      "start": 2
+    }
+  ],
+  "task_id": "task-2"
+}
+\end{minted}
+\caption{Ejemplo de una salida JSON del nodo trabajador (interpretar).}
+\label{fig:salida-trabajador-interpretar}
+\end{figure}
+
+\section{Herramientas}
+Para este trabajo se han desarrollado dos herramientas
+que permiten a los agentes interactuar con los laboratorios
+de manera controlada y sin afectar a otros sistemas: 
+ScopedHTTPTransport, que permite realizar solicitudes HTTP,
+y ScopedBrowserTransport, que permite al agente interactuar
+con los laboratorios a través de un navegador web. Las
+cookies establecidas en una misma ejecución del agente
+son compartidas por ambas herramientas.
+\subsection*{ScopedHTTPTransport}
+Esta herramienta envía una solicitud GET o POST
+con la URL, encabezados y cuerpo indicados, verificando
+que la URL esté dentro del alcance configurado
+para el laboratorio, y que el presupuesto de solicitudes
+no se haya agotado. Devuelve el cuerpo de la respuesta
+hasta el límite configurado e indica si se truncó.
+\subsection*{ScopedBrowserTransport}
+Esta herramienta se implementa mediante Playwright,
+una librería de automatización de navegadores~\cite{playwrightWebsite}. 
+Permite navegar a la URL proporcionada, completar los campos 
+indicados con los valores
+proporcionados, hacer click en botones y capturar el texto del 
+DOM de la página, devolviendo el texto capturado. 
+Al llamar a la herramienta, el proceso principal
+crea un subproceso aislado de Playwright
+que ejecuta su propio navegador. Las solicitudes HTTP del navegador
+son interceptadas por el proceso de Playwright, que las envía
+al proceso principal mediante stdin y stdout. El proceso principal
+entonces aplica los controles de alcance y presupuesto
+y abre las conexiones a través de ScopedHTTPTransport. Las respuestas
+son devueltas al proceso de Playwright, el cual las entrega
+al navegador. De esta forma se consigue controlar todas
+las solicitudes realizadas por el navegador al visitar el sitio
+a atacar.
+
+\section{Guarda}
+
+\section{Reporte}
